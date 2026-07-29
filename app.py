@@ -226,6 +226,41 @@ def add_payment():
 
     db.commit()
     return redirect('/payments')
+    
+# ADMIN VIEW COMPLAINTS
+
+@app.route('/admin_complaints', methods=['GET', 'POST'])
+@admin_required
+def admin_complaints():
+
+    if request.method == 'POST':
+        complaint_id = request.form.get('complaint_id')
+        response = request.form.get('response')
+
+        cursor.execute("""
+            UPDATE complaints
+            SET response=%s, status='Resolved'
+            WHERE id=%s
+        """, (response, complaint_id))
+
+        db.commit()
+        return redirect('/admin_complaints')
+
+    # GET all complaints
+    cursor.execute("""
+        SELECT complaints.id, residents.name, subject, complaint, status, response, date_created
+        FROM complaints
+        JOIN residents ON complaints.resident_id = residents.id
+        ORDER BY date_created DESC
+    """)
+    
+    data = cursor.fetchall()
+
+    return render_template(
+        'admin_complaints.html',
+        complaints=data,
+        title="Admin Complaints" 
+    )
 
 # RESIDENT DASHBOARD 
 
@@ -274,7 +309,7 @@ def complaints():
         db.commit()
 
     cursor.execute("""
-        SELECT subject, status, date_created
+        SELECT subject, complaint, status, response, date_created
         FROM complaints
         WHERE resident_id=%s
         ORDER BY date_created DESC
