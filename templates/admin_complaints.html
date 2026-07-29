@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Resident Complaints</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Resident</th>
+            <th>Subject</th>
+            <th>Complaint</th>
+            <th>Status</th>
+            <th>Response</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in complaints %}
+        <tr>
+            <td>{{ c[1] }}</td>
+            <td>{{ c[2] }}</td>
+            <td>{{ c[3] }}</td>
+            <td>
+                <span class="badge bg-warning">{{ c[4] }}</span>
+            </td>
+            <td>{{ c[5] or "No response yet" }}</td>
+
+            <td>
+                <form method="POST">
+                    <input type="hidden" name="complaint_id" value="{{ c[0] }}">
+                    <input type="text" name="response" class="form-control mb-2" placeholder="Write response..." required>
+                    <button class="btn btn-success btn-sm">Reply</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
